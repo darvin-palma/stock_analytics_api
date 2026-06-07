@@ -19,6 +19,7 @@ requests = ">=2.31.0"
 
 [dev-packages]
 pytest = "*"
+pytest-asyncio = "*"
 
 [requires]
 python_version = "3.12"

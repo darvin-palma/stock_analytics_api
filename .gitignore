@@ -1,1 +1,32 @@
+# ==========================================
+# 1. Credentials & Private Environment Keys
+# ==========================================
 .env
+.env.*
+*.env
+secrets.json
+*.pem
+*.key
+
+# ==========================================
+# 2. Python - Caching and Compiled Bytecode
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.so
+
+# ==========================================
+# 3. Python - Virtual Environments
+# ==========================================
+.venv/
+venv/
+ENV/
+env/
+pipenv_venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/

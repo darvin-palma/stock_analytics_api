@@ -4,9 +4,11 @@ from sqlalchemy import String, Float, Integer, Date, DateTime, ForeignKey, Uniqu
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.postgres import Base
 
+
 # Helper function to generate a timezone-aware UTC timestamp
 def get_utc_now() -> datetime:
     return datetime.now(timezone.utc)
+
 
 class CompanyProfile(Base):
     __tablename__ = "company_profiles"
@@ -19,7 +21,6 @@ class CompanyProfile(Base):
     country: Mapped[Optional[str]] = mapped_column(String(100))
     website: Mapped[Optional[str]] = mapped_column(String(255))
     
-    # Updated to use modern, timezone-aware defaults
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), 
         default=get_utc_now, 
@@ -53,7 +54,6 @@ class DailyMetrics(Base):
     sharpe_ratio: Mapped[Optional[float]] = mapped_column(Float)
     max_drawdown: Mapped[Optional[float]] = mapped_column(Float)
 
-    # Updated to use modern, timezone-aware defaults
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), 
         default=get_utc_now, 

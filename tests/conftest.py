@@ -6,7 +6,7 @@ from sqlalchemy.orm import sessionmaker
 from redis.asyncio import Redis
 from dotenv import load_dotenv  # Import load_dotenv
 
-# Load the keys out of your local secret .env file
+# Load the keys from local .env file
 load_dotenv()
 
 # Check if running in CI (GitHub Actions sets this automatically)
@@ -17,11 +17,11 @@ if IS_CI:
     DATABASE_URL = "postgresql+asyncpg://postgres:password@localhost:5432/stock_analytics_test_db"
     REDIS_URL = "redis://localhost:6379/0"
 else:
-    # YOUR LOCAL MACHINE: Pulls directly from your .env variables!
+    # Local machine configurations from .env
     DATABASE_URL = os.getenv("POSTGRES_URL")
     REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
-# 1. Force the event loop to be function-scoped (matches pytest 8/9 default expectations)
+# 1. Force the event loop to be function-scoped
 @pytest.fixture(scope="function")
 def event_loop():
     """Provides a fresh event loop per test function to prevent cross-contamination."""

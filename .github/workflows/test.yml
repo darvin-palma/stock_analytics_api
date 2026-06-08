@@ -46,7 +46,12 @@ jobs:
     # 4. Run your automated test suite
     - name: Run Pytest Suite
       env:
-        DATABASE_URL: postgresql+asyncpg://postgres:password@localhost:5432/stock_analytics_test_db
+        # Pydantic is looking for POSTGRES_URL instead of DATABASE_URL
+        POSTGRES_URL: postgresql+asyncpg://postgres:password@localhost:5432/stock_analytics_test_db
         REDIS_URL: redis://localhost:6379/0
+        
+        # Provide placeholder mock credentials for your other required settings
+        ALPHA_VANTAGE_API_KEY: mock_api_key_for_testing
+        MONGODB_URL: mongodb://localhost:27017/mock_db
       run: |
         pipenv run pytest

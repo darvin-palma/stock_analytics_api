@@ -1,8 +1,10 @@
 import asyncio
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, date, timezone
 import requests
 import yfinance as yf
+
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, date, timezone
+
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.dialects.postgresql import insert
@@ -10,7 +12,7 @@ from sqlalchemy.dialects.postgresql import insert
 from app.config.settings import settings
 from app.models.domain import CompanyProfile, DailyMetrics
 
-# Thread pool executor to run blocking synchronous network clients (like yfinance or requests)
+# Thread pool executor to run blocking synchronous network clients
 # without freezing the asynchronous event loop.
 executor = ThreadPoolExecutor(max_workers=5)
 
@@ -22,8 +24,8 @@ class DataIngestionService:
     # --- RAW LAYER INGESTION (MongoDB) ---
 
     async def fetch_and_save_raw_profile(self, ticker: str) -> dict:
-        """Fetches profile data from yfinance synchronously via a thread pool, 
-
+        """
+        Fetches profile data from yfinance synchronously via a thread pool, 
         saves the raw response to MongoDB, and returns it.
         """
         ticker = ticker.upper()
@@ -50,8 +52,8 @@ class DataIngestionService:
         return raw_info
 
     async def fetch_and_save_raw_history(self, ticker: str) -> dict:
-        """Fetches daily historical price data from Alpha Vantage,
-
+        """
+        Fetches daily historical price data from Alpha Vantage,
         saves the raw JSON object to MongoDB, and returns it.
         """
         ticker = ticker.upper()
@@ -82,8 +84,6 @@ class DataIngestionService:
         collection = self.mongo_db["raw_daily_history"]
         await collection.replace_one({"_id": raw_data["_id"]}, raw_data, upsert=True)
         return raw_data
-
-    # --- RELATIONAL STRUCTURING LAYER (PostgreSQL) ---
 
     async def parse_and_sync_profile(self, ticker: str) -> CompanyProfile:
         """Reads raw profile data from MongoDB, maps it to our structured 
@@ -122,8 +122,8 @@ class DataIngestionService:
         return await self.pg_session.get(CompanyProfile, ticker)
 
     async def parse_and_sync_history(self, ticker: str):
-        """Reads raw pricing history from MongoDB, parses the dates and numbers,
-
+        """
+        Reads raw pricing history from MongoDB, parses the dates and numbers,
         and updates daily pricing references inside PostgreSQL.
         """
         ticker = ticker.upper()
@@ -159,3 +159,4 @@ class DataIngestionService:
                 }
             )
             await self.pg_session.execute(stmt)
+

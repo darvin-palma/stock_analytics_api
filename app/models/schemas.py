@@ -2,9 +2,11 @@ from datetime import date, datetime
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, ConfigDict, Field
 
-# --- Core Stock Profiles ---
 
 class ProfileResponse(BaseModel):
+    """
+    Pydantic model for company profile information
+    """
     ticker: str
     name: str
     sector: Optional[str] = None
@@ -14,13 +16,13 @@ class ProfileResponse(BaseModel):
     website: Optional[str] = None
     updated_at: datetime
 
-    # Kept here so Pydantic can map directly from your SQLAlchemy database object
     model_config = ConfigDict(from_attributes=True)
 
 
-# --- Analytical Performance Metrics ---
-
 class MetricsResponse(BaseModel):
+    """
+    Pydantic model for daily stock metrics and analytics
+    """
     ticker: str
     trading_date: date
     close_price: float
@@ -35,9 +37,10 @@ class MetricsResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-# --- Portfolio Analytics inputs/outputs ---
-
 class PortfolioAllocationRequest(BaseModel):
+    """ 
+    Pydantic model for portfolio allocation input
+    """
     # Dict map of ticker -> weight (e.g., {"AAPL": 0.4, "MSFT": 0.6})
     allocations: Dict[str, float]
     initial_investment: float = Field(default=10000.0, gt=0)
@@ -64,7 +67,6 @@ class BacktestResultResponse(BaseModel):
     total_return_pct: float
     annualized_return_pct: float
     max_drawdown_pct: float
-    # UPDATED: Changed from Dict[str, float] to Dict[str, Any]
     performance_history: List[Dict[str, Any]]  
 
     model_config = ConfigDict(from_attributes=True)

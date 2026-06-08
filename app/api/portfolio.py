@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
-import redis.asyncio as aioredis
 import numpy as np
 import pandas as pd
+import redis.asyncio as aioredis
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.postgres import get_db_session
 from app.database.redis_cache import get_redis
@@ -18,15 +19,15 @@ async def analyze_portfolio_risk(
     request: PortfolioAllocationRequest,
     db: AsyncSession = Depends(get_db_session)
 ):
-    """Computes blended portfolio variance, volatility, and historical Sharpe ratios
-
+    """
+    Computes blended portfolio variance, volatility, and historical Sharpe ratios
     across customized ticker weight schemas.
     """
     # Enforce Pydantic validation wrapper manually
     request.check_weights()
     tickers = list(request.allocations.keys())
     
-    # Fetch historical pricing to calculate covariance matrix
+    # Fetch historical pricing
     stmt = select(DailyMetrics).where(DailyMetrics.ticker.in_(tickers)).order_by(DailyMetrics.trading_date.asc())
     result = await db.execute(stmt)
     records = result.scalars().all()
@@ -80,8 +81,8 @@ async def backtest_portfolio(
     db: AsyncSession = Depends(get_db_session),
     redis: aioredis.Redis = Depends(get_redis)
 ):
-    """Simulates multi-asset historical performance, tracking compounded growth
-
+    """
+    Simulates multi-asset historical performance, tracking compounded growth
     and daily equity value sequences. Caches evaluation structures via Redis.
     """
     request.check_weights()

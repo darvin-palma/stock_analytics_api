@@ -1,11 +1,12 @@
+import json
 import numpy as np
 import pandas as pd
+import redis.asyncio as aioredis
+
 from datetime import date, datetime, timezone
-from typing import List, Dict, Optional
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
-import redis.asyncio as aioredis
-import json
+from typing import List, Dict, Optional
 
 from app.models.domain import DailyMetrics
 
@@ -16,9 +17,9 @@ class QuantitativeAnalyticsService:
         self.redis = redis_client
 
     async def compute_and_sync_stock_metrics(self, ticker: str, risk_free_rate: float = 0.04) -> None:
-        """Fetches historical rows from Postgres, computes rolling and historical 
-
-        quant indicators via Pandas, and updates the database records.
+        """
+        Fetches historical rows from Postgres, computes rolling and historical 
+        indicators via Pandas, and updates the database records.
         """
         ticker = ticker.upper()
 
@@ -46,7 +47,7 @@ class QuantitativeAnalyticsService:
         df = pd.DataFrame(data)
         df.set_index("trading_date", inplace=True)
 
-        # 3. Vectorized Math Computations via Pandas/NumPy
+        # 3. Vectorized Math Computations
         
         # Simple Moving Averages (SMA)
         df["sma_50"] = df["close_price"].rolling(window=50, min_periods=1).mean()
@@ -84,7 +85,6 @@ class QuantitativeAnalyticsService:
             df["sharpe_ratio"] = None
 
         # 4. Save calculations back to PostgreSQL
-        # We loop through our dataframe rows and dispatch focused structural update transactions
         for index, row in df.iterrows():
             record_id = int(row["id"])
             update_stmt = (
@@ -102,14 +102,13 @@ class QuantitativeAnalyticsService:
             )
             await self.pg_session.execute(update_stmt)
 
-    # --- PORTFOLIO ALLOCATION SIMULATION & BACKTESTING (With Redis Caching) ---
-
+    
     async def run_portfolio_backtest(self, allocations: Dict[str, float], initial_investment: float) -> dict:
-        """Simulates historical rebalancing performance across a blended ticker dictionary.
-
+        """
+        Simulates historical rebalancing performance across a blended ticker dictionary.
         Caches evaluations inside Redis to prevent re-running heavy portfolio array lookups.
         """
-        # Create a unique sorting hash identifier based on allocations to serve as our Redis cache key
+        # Create a unique sorting hash identifier based on allocations to serve as Redis cache key
         sorted_alloc = sorted(allocations.items())
         cache_key = f"backtest:{hash(tuple(sorted_alloc))}:{initial_investment}"
 

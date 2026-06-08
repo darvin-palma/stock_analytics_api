@@ -3,26 +3,25 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 from sqlalchemy.orm import DeclarativeBase
 from app.config.settings import settings
 
-# 1. Create the async engine. 
-# echo=True prints out raw SQL statements in your console, helpful for debugging in development!
+# Create the async engine. 
 async_engine = create_async_engine(
     settings.POSTGRES_URL,
     echo=settings.ENVIRONMENT == "development",
     future=True
 )
 
-# 2. Setup the async session maker
+# Setup the async session maker
 AsyncSessionLocal = async_sessionmaker(
     bind=async_engine,
     class_=AsyncSession,
     expire_on_commit=False
 )
 
-# 3. Base class for defining our SQLAlchemy ORM models later
+# Base class for defining our SQLAlchemy ORM models
 class Base(DeclarativeBase):
     pass
 
-# 4. Dependency injection function for FastAPI routes
+# Dependency injection function for FastAPI routes
 async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
     """FastAPI Dependency that yields an async database session context
 

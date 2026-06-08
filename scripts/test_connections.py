@@ -4,7 +4,6 @@ import redis.asyncio as aioredis
 
 from motor.motor_asyncio import AsyncIOMotorClient
 
-import app.models.domain
 from app.config.settings import settings
 from app.database.postgres import async_engine, Base
 
@@ -12,7 +11,7 @@ from app.database.postgres import async_engine, Base
 async def test_all():
     print("Connecting to databases using settings...")
     
-    # 1. Test Mongo
+    # Test Mongo
     try:
         mongo_client = AsyncIOMotorClient(settings.MONGODB_URL)
         await mongo_client.admin.command('ping')
@@ -20,7 +19,7 @@ async def test_all():
     except Exception as e:
         print(f"❌ MongoDB: Failed! Error: {e}")
 
-    # 2. Test Redis
+    # Test Redis
     try:
         redis_client = aioredis.from_url(settings.REDIS_URL)
         await redis_client.ping()

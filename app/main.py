@@ -11,22 +11,22 @@ from app.api.portfolio import router as portfolio_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Handles application startup and shutdown lifecycle connection events
-
+    """
+    Handles application startup and shutdown lifecycle connection events
     for MongoDB, PostgreSQL, and Redis Connection Pools.
     """
     print(f"--- Booting up {settings.PROJECT_NAME} [{settings.ENVIRONMENT}] ---")
     
-    # 1. Initialize MongoDB driver connections
+    # Initialize MongoDB driver connections
     mongo_client.connect()
     
-    # 2. Initialize Redis Client Connection Pool
+    # Initialize Redis Client Connection Pool
     redis_cache.connect()
     
     # Application is now running and serving requests
     yield
     
-    # 3. Shutdown phase: Cleanly release connection pools
+    # Shutdown phase: Cleanly release connection pools
     print("--- Shutting down application connections ---")
     mongo_client.close()
     await redis_cache.close()
@@ -40,16 +40,16 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# Configure CORS Middleware (Essential for letting local frontend apps connect)
+# Configure CORS Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Adjust this to explicit domains in production environments
+    allow_origins=["*"], 
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Register endpoints from our service routers
+# Register endpoints from routers
 app.include_router(stocks_router)
 app.include_router(portfolio_router)
 

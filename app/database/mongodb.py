@@ -8,7 +8,7 @@ class MongoDBClient:
 
     def connect(self):
         """Initialize the MongoDB client connection."""
-        # The MONGODB_URL is loaded automatically from our settings instance
+        
         self.client = AsyncIOMotorClient(settings.MONGODB_URL)
         # Extract the database name from the connection string or default to stock_raw_db
         db_name = settings.MONGODB_URL.split("/")[-1] or "stock_raw_db"
